@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <style>html.auth-pending body { visibility: hidden !important; }</style>
+    <script>document.documentElement.classList.add("auth-pending");</script>
+    <script type="module" src="Firebase/route-guard.js?role=admin"></script>
+    <link rel="icon" type="image/png" href="assets/LOGO1111.jpg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>StockMaster - Categories</title>
+    <link rel="stylesheet" href="ADMIN/CSS/categories.css">
+    <link rel="stylesheet" href="sidebar.css">
+    <script src="sidebar.js" defer></script>
+</head>
+
+<body>
+    <div class="app-shell">
+        <div id="sidebar-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-mark">SM</div>
+                <div class="brand-copy">
+                    <strong>StockMaster</strong>
+                    <span>Inventory &amp; POS</span>
+                </div>
+            </div>
+
+            <a href="pos.html" class="new-transaction">
+                <span class="transaction-icon">＋</span>
+                <span>New Transaction</span>
+                <span class="transaction-arrow">→</span>
+            </a>
+
+            <div class="sidebar-section-title">Workspace</div>
+            <nav class="sidebar-nav" id="sidebarNav">
+                <a href="admin-dashboard.html" class="nav-item" data-page="admin-dashboard.html">
+                    <span class="nav-icon">⌂</span><span class="nav-label">Dashboard</span>
+                </a>
+                <a href="products.html" class="nav-item" data-page="products.html">
+                    <span class="nav-icon">▦</span><span class="nav-label">Products</span>
+                </a>
+                <a href="inventory.html" class="nav-item" data-page="inventory.html">
+                    <span class="nav-icon">▱</span><span class="nav-label">Inventory</span>
+                </a>
+                <a href="pos.html" class="nav-item" data-page="pos.html">
+                    <span class="nav-icon">▣</span><span class="nav-label">POS Terminal</span>
+                </a>
+                <a href="sales.html" class="nav-item" data-page="sales.html">
+                    <span class="nav-icon">▤</span><span class="nav-label">Sales</span>
+                </a>
+                <a href="cash-flow.html" class="nav-item" data-page="cash-flow.html">
+                    <span class="nav-icon">₱</span><span class="nav-label">Cash Flow</span>
+                </a>
+                <a href="pending-transactions.html" class="nav-item" data-page="pending-transactions.html">
+                    <span class="nav-icon">◷</span><span class="nav-label">Pending Transactions</span>
+                </a>
+                <a href="reports.html" class="nav-item" data-page="reports.html">
+                    <span class="nav-icon">▥</span><span class="nav-label">Reports</span>
+                </a>
+                <a href="staff.html" class="nav-item" data-page="staff.html">
+                    <span class="nav-icon">♙</span><span class="nav-label">Staff</span>
+                </a>
+                <a href="categories.html" class="nav-item" data-page="categories.html">
+                    <span class="nav-icon">♧</span><span class="nav-label">Categories</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-footer-label">ACCOUNT</div>
+                <a href="#" class="bottom-item" id="settingsLink">
+                    <span class="bottom-icon">⚙</span><span>Settings</span>
+                </a>
+                <a href="#" class="bottom-item" id="helpLink">
+                    <span class="bottom-icon">?</span><span>Help Center</span>
+                </a>
+                <a href="login.html" class="bottom-item logout-item" id="logoutLink">
+                    <span class="bottom-icon">↪</span><span>Logout</span>
+                </a>
+            </div>
+        </aside>
+    </div>
+        <main>
+            <header class="topbar">
+                <div class="search">⌕ <input placeholder="Search products, orders, customers..."></div>
+                <div>Jane Doe <span class="avatar">JD</span></div>
+            </header>
+            <section class="content">
+                <div class="page-header">
+                    <div>
+                        <h1>Categories</h1>
+                        <p>Organize your products into categories.</p>
+                    </div>
+                    <button id="add" type="button">+ Add Category</button>
+                </div>
+                <div class="summary">
+                    <div class="card">TOTAL CATEGORIES<strong id="total">0</strong></div>
+                    <div class="card">PRODUCTS<strong id="products">0</strong></div>
+                    <div class="card">ACTIVE<strong id="active">0</strong></div>
+                    <div class="card">EMPTY<strong id="empty">0</strong></div>
+                </div>
+                <div class="toolbar">
+                    <input id="search" type="search" placeholder="Search category...">
+                </div>
+                <div class="grid" id="grid"></div>
+            </section>
+        </main>
+    </div>
+    <div class="modal" id="modal">
+        <div class="box">
+            <h2>Add Category</h2>
+            <form id="form">
+                <label>
+                    Name
+                    <input id="name" type="text" required>
+                </label>
+                <label>
+                    Description
+                    <textarea id="description"></textarea>
+                </label>
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+                    <button type="button" id="cancelCategory"
+                        style="background:#fff;color:#172331;border:1px solid #d5dce4;">Cancel</button>
+                    <button type="submit">Save Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script type="module" src="ADMIN/JS/categories.js?v=1"></script>
+</body>
+
+</html>

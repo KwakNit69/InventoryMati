@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>html.auth-pending body { visibility: hidden !important; }</style>
+    <script>document.documentElement.classList.add("auth-pending");</script>
+    <script type="module" src="Firebase/route-guard.js?role=admin"></script>
+    <link rel="icon" type="image/png" href="assets/LOGO1111.jpg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>AGG Inventory &amp; POS - Admin Dashboard</title>
+    <link rel="stylesheet" href="ADMIN/CSS/dashboard.css">
+    <link rel="stylesheet" href="sidebar.css">
+    <script src="sidebar.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <div id="sidebar-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-mark">SM</div>
+                <div class="brand-copy">
+                    <strong>StockMaster</strong>
+                    <span>Inventory &amp; POS</span>
+                </div>
+            </div>
+
+            <a href="pos.html" class="new-transaction">
+                <span class="transaction-icon">＋</span>
+                <span>New Transaction</span>
+                <span class="transaction-arrow">→</span>
+            </a>
+
+            <div class="sidebar-section-title">Workspace</div>
+            <nav class="sidebar-nav" id="sidebarNav">
+                <a href="admin-dashboard.html" class="nav-item" data-page="admin-dashboard.html">
+                    <span class="nav-icon">⌂</span><span class="nav-label">Dashboard</span>
+                </a>
+                <a href="products.html" class="nav-item" data-page="products.html">
+                    <span class="nav-icon">▦</span><span class="nav-label">Products</span>
+                </a>
+                <a href="inventory.html" class="nav-item" data-page="inventory.html">
+                    <span class="nav-icon">▱</span><span class="nav-label">Inventory</span>
+                </a>
+                <a href="pos.html" class="nav-item" data-page="pos.html">
+                    <span class="nav-icon">▣</span><span class="nav-label">POS Terminal</span>
+                </a>
+                <a href="sales.html" class="nav-item" data-page="sales.html">
+                    <span class="nav-icon">▤</span><span class="nav-label">Sales</span>
+                </a>
+                <a href="cash-flow.html" class="nav-item" data-page="cash-flow.html">
+                    <span class="nav-icon">₱</span><span class="nav-label">Cash Flow</span>
+                </a>
+                <a href="pending-transactions.html" class="nav-item" data-page="pending-transactions.html">
+                    <span class="nav-icon">◷</span><span class="nav-label">Pending Transactions</span>
+                </a>
+                <a href="reports.html" class="nav-item" data-page="reports.html">
+                    <span class="nav-icon">▥</span><span class="nav-label">Reports</span>
+                </a>
+                <a href="staff.html" class="nav-item" data-page="staff.html">
+                    <span class="nav-icon">♙</span><span class="nav-label">Staff</span>
+                </a>
+                <a href="categories.html" class="nav-item" data-page="categories.html">
+                    <span class="nav-icon">♧</span><span class="nav-label">Categories</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-footer-label">ACCOUNT</div>
+                <a href="#" class="bottom-item" id="settingsLink">
+                    <span class="bottom-icon">⚙</span><span>Settings</span>
+                </a>
+                <a href="#" class="bottom-item" id="helpLink">
+                    <span class="bottom-icon">?</span><span>Help Center</span>
+                </a>
+                <a href="login.html" class="bottom-item logout-item" id="logoutLink">
+                    <span class="bottom-icon">↪</span><span>Logout</span>
+                </a>
+            </div>
+        </aside>
+    </div>
+        <main class="dashboard-main">
+            <header class="topbar">
+                <div class="dashboard-brand">
+                    <div class="dashboard-brand-logo">
+                        <img src="assets/LOGO1111.jpg" alt="Alliance International Global">
+                    </div>
+                    <div class="dashboard-brand-text">
+                        <strong>AGG</strong>
+                        <span>INVENTORY &amp; POS</span>
+                    </div>
+                </div>
+                <div class="search-box">
+                    <span class="search-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"></circle>
+                            <path d="M16 16L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                        </svg>
+                    </span>
+                    <input id="globalSearch" type="text" placeholder="Search products, orders, customers...">
+                    <small>⌘</small>
+                    <small>K</small>
+                </div>
+                <div class="profile">
+                    <button class="notification" type="button" aria-label="Notifications">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M18 9.5C18 6.2 15.8 4 12 4C8.2 4 6 6.2 6 9.5V14L4.5 16.5H19.5L18 14V9.5Z"
+                                  stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path>
+                            <path d="M10 19C10.5 19.7 11.2 20 12 20C12.8 20 13.5 19.7 14 19"
+                                  stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+                        </svg>
+                    </button>
+                    <div class="profile-name">
+                        <strong id="profileName">Loading...</strong>
+                        <small id="profileRole">Administrator</small>
+                    </div>
+                    <div class="avatar" id="profileAvatar">--</div>
+                </div>
+            </header>
+            <section class="dashboard-content">
+                <div class="heading-row">
+                    <div>
+                        <h1 id="greeting">Good morning!</h1>
+                        <p>Monitor your business finances, sales, and cash position.</p>
+                    </div>
+                    <div class="date-filter">
+                        <button class="active" data-period="today">Today</button>
+                        <button data-period="week">This Week</button>
+                        <button data-period="month">This Month</button>
+                        <button data-period="custom">Specific Date</button>
+                    </div>
+                    <div class="custom-date-filter" id="customDateFilter">
+                        <label>
+                            <span>From</span>
+                            <input type="date" id="startDate">
+                        </label>
+                        <span class="date-arrow">→</span>
+                        <label>
+                            <span>To</span>
+                            <input type="date" id="endDate">
+                        </label>
+                        <button type="button" id="applyDateFilter">Apply</button>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="primary" id="addProduct">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M4 7H20V20H4V7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><path d="M8 7V5H16V7M12 11V16M9.5 13.5H14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>
+                            <span>Add Product</span>
+                        </button>
+                    <button id="addStock">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M4 7H20V20H4V7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><path d="M8 7V5H16V7M12 10V16M9 13H15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>
+                            <span>Add Stock</span>
+                        </button>
+                    <button id="addExpense">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M5 19V5M5 19H19" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path><path d="M8 15L11 12L14 14L19 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                            <span>Cash Flow</span>
+                        </button>
+                    <button id="viewSales">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M4 5H20V19H4V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><path d="M8 9H16M8 13H13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>
+                            <span>View Sales</span>
+                        </button>
+                </div>
+                <section class="financial-section">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Financial Overview</h2>
+                            <p>Current money available across all payment methods.</p>
+                        </div>
+                        <div class="financial-status">
+                            <span></span>
+                            Live Balance
+                        </div>
+                    </div>
+                    <div class="funds-grid">
+                        <div class="fund-card cash-card">
+                            <div class="fund-icon">₱</div>
+                            <div class="fund-info">
+                                <span>Cash</span>
+                                <strong id="cashBalance">₱0.00</strong>
+                                <small>Physical cash on hand</small>
+                            </div>
+                        </div>
+                        <div class="fund-card gcash-card">
+                            <div class="fund-icon">G</div>
+                            <div class="fund-info">
+                                <span>GCash</span>
+                                <strong id="gcashBalance">₱0.00</strong>
+                                <small>GCash balance</small>
+                            </div>
+                        </div>
+                        <div class="fund-card bdo-card">
+                            <div class="fund-icon">B</div>
+                            <div class="fund-info">
+                                <span>BDO</span>
+                                <strong id="bdoBalance">₱0.00</strong>
+                                <small>BDO balance</small>
+                            </div>
+                        </div>
+                        <div class="fund-card bibo-card">
+                            <div class="fund-icon">B</div>
+                            <div class="fund-info">
+                                <span>BIBO</span>
+                                <strong id="biboBalance">₱0.00</strong>
+                                <small>BIBO balance</small>
+                            </div>
+                        </div>
+                        <div class="fund-card bpi-card">
+                            <div class="fund-icon">B</div>
+                            <div class="fund-info">
+                                <span>BPI</span>
+                                <strong id="bpiBalance">₱0.00</strong>
+                                <small>BPI balance</small>
+                            </div>
+                        </div>
+                        <div class="fund-card total-card">
+                            <div class="fund-icon">₱</div>
+                            <div class="fund-info">
+                                <span>Total Funds</span>
+                                <strong id="totalFunds">₱0.00</strong>
+                                <small id="totalFundsNote">Cash + GCash + BDO + BIBO + BPI</small>
+                            </div>
+                        </div>
+                        <div class="fund-card profit-card">
+                            <div class="fund-icon">↗</div>
+                            <div class="fund-info">
+                                <span>Total Profit</span>
+                                <strong id="totalProfit">₱0.00</strong>
+                                <small id="totalProfitNote">Gross profit for selected period</small>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section class="activity-section">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Business Activity</h2>
+                            <p>Financial activity for the selected period.</p>
+                        </div>
+                    </div>
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-label">
+                                <span>SALES</span>
+                                <span aria-hidden="true">▦</span>
+                            </div>
+                            <strong id="sales">₱0.00</strong>
+                            <small id="salesNote">0 Transactions</small>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">
+                                <span>CASH IN</span>
+                                <span aria-hidden="true">↗</span>
+                            </div>
+                            <strong id="cashIn">₱0.00</strong>
+                            <small id="cashInNote">Today</small>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">
+                                <span>CASH OUT</span>
+                                <span aria-hidden="true">↘</span>
+                            </div>
+                            <strong id="cashOut">₱0.00</strong>
+                            <small id="cashOutNote">Today</small>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">
+                                <span>NET CASH CHANGE</span>
+                                <span class="green">↗</span>
+                            </div>
+                            <strong id="netCash" class="green">₱0.00</strong>
+                            <small id="netCashNote">Cash in minus cash out</small>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">
+                                <span>Expected Cash</span>
+                                <span>₱</span>
+                            </div>
+                            <strong id="cashOnHand">₱0.00</strong>
+                            <small>Expected physical cash</small>
+                        </div>
+                    </div>
+                </section>
+                <section class="cash-report-section">
+                    <div class="section-heading report-heading">
+                        <div>
+                            <h2>Cash Flow Report</h2>
+                            <p>Monthly ending balance, total cash receipts, and total cash payments.</p>
+                        </div>
+                        <div class="report-year-control">
+                            <label for="reportYear">Report Year</label>
+                            <select id="reportYear"></select>
+                        </div>
+                    </div>
+                    <div class="report-charts">
+                        <section class="report-chart-card">
+                            <h3>MONTHLY ENDING BALANCE</h3>
+                            <div class="report-chart-wrap">
+                                <canvas id="monthlyEndingChart"></canvas>
+                            </div>
+                        </section>
+                        <section class="report-chart-card">
+                            <h3>TOTAL CASH IN / RECEIPTS</h3>
+                            <div class="report-chart-wrap">
+                                <canvas id="monthlyCashInChart"></canvas>
+                            </div>
+                        </section>
+                        <section class="report-chart-card">
+                            <h3>TOTAL CASH OUT / PAYMENTS</h3>
+                            <div class="report-chart-wrap">
+                                <canvas id="monthlyCashOutChart"></canvas>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="monthly-table-wrap">
+                        <table class="monthly-report-table">
+                            <thead>
+                                <tr>
+                                    <th>Cash Flow Summary</th>
+                                    <th>January</th>
+                                    <th>February</th>
+                                    <th>March</th>
+                                    <th>April</th>
+                                    <th>May</th>
+                                    <th>June</th>
+                                    <th>July</th>
+                                    <th>August</th>
+                                    <th>September</th>
+                                    <th>October</th>
+                                    <th>November</th>
+                                    <th>December</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th>Beginning Cash Balance</th>
+                                    <td id="reportBeginning-0">-</td>
+                                    <td id="reportBeginning-1">-</td>
+                                    <td id="reportBeginning-2">-</td>
+                                    <td id="reportBeginning-3">-</td>
+                                    <td id="reportBeginning-4">-</td>
+                                    <td id="reportBeginning-5">-</td>
+                                    <td id="reportBeginning-6">-</td>
+                                    <td id="reportBeginning-7">-</td>
+                                    <td id="reportBeginning-8">-</td>
+                                    <td id="reportBeginning-9">-</td>
+                                    <td id="reportBeginning-10">-</td>
+                                    <td id="reportBeginning-11">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Total Cash In / Receipts</th>
+                                    <td id="reportCashIn-0">-</td>
+                                    <td id="reportCashIn-1">-</td>
+                                    <td id="reportCashIn-2">-</td>
+                                    <td id="reportCashIn-3">-</td>
+                                    <td id="reportCashIn-4">-</td>
+                                    <td id="reportCashIn-5">-</td>
+                                    <td id="reportCashIn-6">-</td>
+                                    <td id="reportCashIn-7">-</td>
+                                    <td id="reportCashIn-8">-</td>
+                                    <td id="reportCashIn-9">-</td>
+                                    <td id="reportCashIn-10">-</td>
+                                    <td id="reportCashIn-11">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Total Cash Out / Payments</th>
+                                    <td id="reportCashOut-0">-</td>
+                                    <td id="reportCashOut-1">-</td>
+                                    <td id="reportCashOut-2">-</td>
+                                    <td id="reportCashOut-3">-</td>
+                                    <td id="reportCashOut-4">-</td>
+                                    <td id="reportCashOut-5">-</td>
+                                    <td id="reportCashOut-6">-</td>
+                                    <td id="reportCashOut-7">-</td>
+                                    <td id="reportCashOut-8">-</td>
+                                    <td id="reportCashOut-9">-</td>
+                                    <td id="reportCashOut-10">-</td>
+                                    <td id="reportCashOut-11">-</td>
+                                </tr>
+                                <tr class="ending-row">
+                                    <th>Ending Cash Balance</th>
+                                    <td id="reportEnding-0">-</td>
+                                    <td id="reportEnding-1">-</td>
+                                    <td id="reportEnding-2">-</td>
+                                    <td id="reportEnding-3">-</td>
+                                    <td id="reportEnding-4">-</td>
+                                    <td id="reportEnding-5">-</td>
+                                    <td id="reportEnding-6">-</td>
+                                    <td id="reportEnding-7">-</td>
+                                    <td id="reportEnding-8">-</td>
+                                    <td id="reportEnding-9">-</td>
+                                    <td id="reportEnding-10">-</td>
+                                    <td id="reportEnding-11">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                <div id="dashboardError" class="dashboard-error"></div>
+                <div class="overview">
+                    <section class="panel chart-panel">
+                        <div class="panel-title">
+                            <div>
+                                <strong>Cash Flow Activity</strong>
+                                <small>Cash received and cash spent</small>
+                            </div>
+                            <button class="more-button" id="refreshDashboard">↻</button>
+                        </div>
+                        <div class="chart">
+                            <canvas id="cashFlowChart"></canvas>
+                            <div id="chartEmpty" class="chart-note">No cash flow data available.</div>
+                        </div>
+                    </section>
+                    <section class="panel summary">
+                        <div class="panel-title">
+                            <div>
+                                <strong>Financial Summary</strong>
+                                <small>Selected period</small>
+                            </div>
+                        </div>
+                        <div class="summary-row">
+                            <span>Beginning Cash</span>
+                            <b id="beginningBalance">₱0.00</b>
+                        </div>
+                        <div class="summary-row">
+                            <span>Total Cash In</span>
+                            <b class="blue" id="summaryCashIn">+₱0.00</b>
+                        </div>
+                        <div class="summary-row">
+                            <span>Total Cash Out</span>
+                            <b class="red" id="summaryCashOut">-₱0.00</b>
+                        </div>
+                        <div class="summary-row">
+                            <span>Net Cash Change</span>
+                            <b class="green" id="summaryNet">+₱0.00</b>
+                        </div>
+                        <div class="ending">
+                            <span>Current Cash Position</span>
+                            <b id="endingBalance">₱0.00</b>
+                        </div>
+                    </section>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module" src="ADMIN/JS/dashboard.js"></script>
+</body>
+</html>

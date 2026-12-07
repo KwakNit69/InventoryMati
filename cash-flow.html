@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <style>html.auth-pending body { visibility: hidden !important; }</style>
+    <script>document.documentElement.classList.add("auth-pending");</script>
+    <script type="module" src="Firebase/route-guard.js?role=admin"></script>
+    <link rel="icon" type="image/png" href="assets/LOGO1111.jpg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StockMaster - Cash Flow</title>
+
+    <link rel="stylesheet" href="ADMIN/CSS/cash-flow.css">
+    <link rel="stylesheet" href="sidebar.css">
+    <script src="sidebar.js" defer></script>
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <!-- SIDEBAR -->
+        <div id="sidebar-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-mark">SM</div>
+                <div class="brand-copy">
+                    <strong>StockMaster</strong>
+                    <span>Inventory &amp; POS</span>
+                </div>
+            </div>
+
+            <a href="pos.html" class="new-transaction">
+                <span class="transaction-icon">＋</span>
+                <span>New Transaction</span>
+                <span class="transaction-arrow">→</span>
+            </a>
+
+            <div class="sidebar-section-title">Workspace</div>
+            <nav class="sidebar-nav" id="sidebarNav">
+                <a href="admin-dashboard.html" class="nav-item" data-page="admin-dashboard.html">
+                    <span class="nav-icon">⌂</span><span class="nav-label">Dashboard</span>
+                </a>
+                <a href="products.html" class="nav-item" data-page="products.html">
+                    <span class="nav-icon">▦</span><span class="nav-label">Products</span>
+                </a>
+                <a href="inventory.html" class="nav-item" data-page="inventory.html">
+                    <span class="nav-icon">▱</span><span class="nav-label">Inventory</span>
+                </a>
+                <a href="pos.html" class="nav-item" data-page="pos.html">
+                    <span class="nav-icon">▣</span><span class="nav-label">POS Terminal</span>
+                </a>
+                <a href="sales.html" class="nav-item" data-page="sales.html">
+                    <span class="nav-icon">▤</span><span class="nav-label">Sales</span>
+                </a>
+                <a href="cash-flow.html" class="nav-item" data-page="cash-flow.html">
+                    <span class="nav-icon">₱</span><span class="nav-label">Cash Flow</span>
+                </a>
+                <a href="pending-transactions.html" class="nav-item" data-page="pending-transactions.html">
+                    <span class="nav-icon">◷</span><span class="nav-label">Pending Transactions</span>
+                </a>
+                <a href="reports.html" class="nav-item" data-page="reports.html">
+                    <span class="nav-icon">▥</span><span class="nav-label">Reports</span>
+                </a>
+                <a href="staff.html" class="nav-item" data-page="staff.html">
+                    <span class="nav-icon">♙</span><span class="nav-label">Staff</span>
+                </a>
+                <a href="categories.html" class="nav-item" data-page="categories.html">
+                    <span class="nav-icon">♧</span><span class="nav-label">Categories</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-footer-label">ACCOUNT</div>
+                <a href="#" class="bottom-item" id="settingsLink">
+                    <span class="bottom-icon">⚙</span><span>Settings</span>
+                </a>
+                <a href="#" class="bottom-item" id="helpLink">
+                    <span class="bottom-icon">?</span><span>Help Center</span>
+                </a>
+                <a href="login.html" class="bottom-item logout-item" id="logoutLink">
+                    <span class="bottom-icon">↪</span><span>Logout</span>
+                </a>
+            </div>
+        </aside>
+    </div>
+
+
+        <!-- MAIN -->
+        <main class="cashflow-main">
+
+            <!-- TOP BAR -->
+            <header class="topbar">
+
+                <div class="search-box">
+                    <span>⌕</span>
+
+                    <input type="text" id="globalSearch" placeholder="Search transactions, accounts, categories...">
+
+                    <small>⌘</small>
+                    <small>K</small>
+                </div>
+
+
+                <div class="profile">
+
+                    <span class="notification">♧</span>
+
+                    <div class="profile-name">
+                        <strong id="currentUserName"></strong>
+                        <small id="currentUserRole"></small>
+                    </div>
+
+                    <div class="avatar" id="currentUserAvatar">
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- CONTENT -->
+            <section class="cashflow-content">
+
+
+                <!-- PAGE HEADER -->
+                <div class="page-header">
+
+                    <div>
+                        <h1>Cash Flow</h1>
+
+                        <p>
+                            Monitor your business money, accounts,
+                            cash inflows, and cash outflows.
+                        </p>
+                    </div>
+
+
+                    <div class="cashflow-actions">
+                        <button class="refresh-data-btn" id="refreshCashFlowData" type="button">↻ Refresh</button>
+                        <button class="add-expense-btn" id="newTransactionButton" type="button">
+                            + New Transaction
+                        </button>
+                    </div>
+
+                </div>
+
+
+
+                <div class="cashflow-date-filter">
+<div class="date-filter-heading"><strong>Report Period</strong><span>Filter summary cards, chart, breakdown, and transactions</span></div>
+<select id="dateFilter" aria-label="Select date period"><option value="all">All Dates</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="week">This Week</option><option value="month">This Month</option></select>
+
+<label>From <input type="date" id="dateFromFilter" aria-label="From date"></label>
+<label>To <input type="date" id="dateToFilter" aria-label="To date"></label>
+<button class="reset-btn" id="resetDateFilter" type="button">Reset Date</button>
+</div>
+<!-- SUMMARY -->
+                <div class="cash-summary">
+<div class="summary-card"><div class="summary-icon cash-in-icon">↑</div><div><span>TOTAL CASH IN</span><strong id="totalCashIn">₱0.00</strong><small>Money received in selected period</small></div></div>
+<div class="summary-card"><div class="summary-icon cash-out-icon">↓</div><div><span>TOTAL CASH OUT</span><strong id="totalCashOut">₱0.00</strong><small>Money spent in selected period</small></div></div>
+<div class="summary-card"><div class="summary-icon net-icon">₱</div><div><span>NET CASH FLOW</span><strong id="netCashFlow">₱0.00</strong><small id="netDescription">Cash in minus cash out</small></div></div>
+<div class="summary-card"><div class="summary-icon balance-icon">◉</div><div><span>TOTAL FUNDS</span><strong id="cashBalance">₱0.00</strong><small>Current funds across all accounts</small></div></div>
+<div class="summary-card"><div class="summary-icon expense-icon">−</div><div><span>TOTAL EXPENSES</span><strong id="totalExpenses">₱0.00</strong><small>Expenses in selected period</small></div></div>
+<div class="summary-card"><div class="summary-icon salary-icon">₱</div><div><span>TOTAL SALARY</span><strong id="totalSalary">₱0.00</strong><small>Salary paid in selected period</small></div></div>
+</div>
+<!-- ACCOUNT BALANCES -->
+                <section class="accounts-section">
+
+                    <div class="section-header accounts-header">
+
+                        <div>
+                            <h2>Account Balances</h2>
+
+                            <p>
+                                Current money available in each account.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="accounts-grid">
+
+
+                        <!-- CASH -->
+                        <div class="account-card cash-account">
+
+                            <div class="account-top">
+
+                                <div class="account-icon">
+                                    ₱
+                                </div>
+
+                                <span class="account-status">
+                                    CASH
+                                </span>
+
+                            </div>
+
+                            <div class="account-name">
+                                Cash on Hand
+                            </div>
+
+                            <strong id="accountCash">
+                                ₱0.00
+                            </strong>
+
+                            <small>
+                                Physical cash
+                            </small>
+
+                        </div>
+
+
+                        <!-- GCASH -->
+                        <div class="account-card gcash-account">
+
+                            <div class="account-top">
+
+                                <div class="account-icon">
+                                    G
+                                </div>
+
+                                <span class="account-status">
+                                    GCASH
+                                </span>
+
+                            </div>
+
+                            <div class="account-name">
+                                GCash
+                            </div>
+
+                            <strong id="accountGCash">
+                                ₱0.00
+                            </strong>
+
+                            <small>
+                                GCash funds
+                            </small>
+
+                        </div>
+
+
+                        <!-- BDO -->
+                        <div class="account-card bdo-account">
+
+                            <div class="account-top">
+
+                                <div class="account-icon">
+                                    B
+                                </div>
+
+                                <span class="account-status">
+                                    BDO
+                                </span>
+
+                            </div>
+
+                            <div class="account-name">
+                                BDO
+                            </div>
+
+                            <strong id="accountBDO">
+                                ₱0.00
+                            </strong>
+
+                            <small>
+                                BDO funds
+                            </small>
+
+                        </div>
+
+
+                        <!-- BIBO -->
+                        <div class="account-card bibo-account">
+
+                            <div class="account-top">
+
+                                <div class="account-icon">
+                                    B
+                                </div>
+
+                                <span class="account-status">
+                                    BIBO
+                                </span>
+
+                            </div>
+
+                            <div class="account-name">
+                                BIBO
+                            </div>
+
+                            <strong id="accountBIBO">
+                                ₱0.00
+                            </strong>
+
+                            <small>
+                                BIBO funds
+                            </small>
+
+                        </div>
+
+
+                        <!-- BPI -->
+                        <div class="account-card bpi-account">
+
+                            <div class="account-top">
+
+                                <div class="account-icon">
+                                    B
+                                </div>
+
+                                <span class="account-status">
+                                    BPI
+                                </span>
+
+                            </div>
+
+                            <div class="account-name">
+                                BPI
+                            </div>
+
+                            <strong id="accountBPI">
+                                ₱0.00
+                            </strong>
+
+                            <small>
+                                BPI funds
+                            </small>
+
+                        </div>
+
+
+                    </div>
+
+                </section>
+
+
+
+                <!-- CHART + BREAKDOWN -->
+                <div class="overview-grid">
+
+
+                    <!-- CHART -->
+                    <div class="chart-card">
+
+                        <div class="section-header">
+
+                            <div>
+
+                                <h2>Cash Flow Overview</h2>
+
+                                <p>
+                                    Cash inflow and outflow over time.
+                                </p>
+
+                            </div>
+
+
+                            <select id="chartPeriod">
+
+                                <option value="7">
+                                    Last 7 Days
+                                </option>
+
+                                <option value="14">
+                                    Last 14 Days
+                                </option>
+
+                                <option value="30">
+                                    Last 30 Days
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="chart-wrapper">
+
+                            <canvas id="cashFlowChart"></canvas>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- BREAKDOWN -->
+                    <div class="breakdown-card">
+
+                        <div class="section-header">
+
+                            <div>
+
+                                <h2>Cash Breakdown</h2>
+
+                                <p>
+                                    Money by source and account.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="breakdown-list">
+
+
+                            <div class="breakdown-row">
+
+                                <div class="breakdown-label">
+                                    <span class="dot sales-dot"></span>
+                                    <span>Sales</span>
+                                </div>
+
+                                <strong id="salesCash">
+                                    ₱0.00
+                                </strong>
+
+                            </div>
+
+
+                            <div class="breakdown-row">
+
+                                <div class="breakdown-label">
+                                    <span class="dot other-in-dot"></span>
+                                    <span>Other Income</span>
+                                </div>
+
+                                <strong id="otherIncomeCash">
+                                    ₱0.00
+                                </strong>
+
+                            </div>
+
+
+                            <div class="breakdown-row">
+
+                                <div class="breakdown-label">
+                                    <span class="dot expense-dot"></span>
+                                    <span>Expenses</span>
+                                </div>
+
+                                <strong id="expenseCash">
+                                    ₱0.00
+                                </strong>
+
+                            </div>
+
+
+                            <div class="breakdown-row">
+
+                                <div class="breakdown-label">
+                                    <span class="dot purchase-dot"></span>
+                                    <span>Inventory Purchases</span>
+                                </div>
+
+                                <strong id="purchaseCash">
+                                    ₱0.00
+                                </strong>
+
+                            </div>
+
+
+                            <div class="breakdown-row">
+
+                                <div class="breakdown-label">
+                                    <span class="dot refund-dot"></span>
+                                    <span>Refunds</span>
+                                </div>
+
+                                <strong id="refundCash">
+                                    ₱0.00
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- TOOLBAR -->
+                <div class="cashflow-toolbar">
+
+
+                    <div class="cashflow-search">
+
+                        <span>⌕</span>
+
+                        <input type="text" id="cashflowSearch"
+                            placeholder="Search transaction, account, description...">
+
+                    </div>
+<select id="typeFilter">
+
+                        <option value="all">
+                            All Types
+                        </option>
+
+                        <option value="in">
+                            Cash In
+                        </option>
+
+                        <option value="out">
+                            Cash Out
+                        </option>
+
+                    </select>
+
+
+                    <select id="accountFilter">
+
+                        <option value="all">
+                            All Accounts
+                        </option>
+
+                        <option value="Cash">
+                            Cash
+                        </option>
+
+                        <option value="GCash">
+                            GCash
+                        </option>
+
+                        <option value="BDO">
+                            BDO
+                        </option>
+
+                        <option value="BIBO">
+                            BIBO
+                        </option>
+
+                        <option value="BPI">
+                            BPI
+                        </option>
+
+                    </select>
+
+
+                    <select id="categoryFilter">
+
+                        <option value="all">
+                            All Categories
+                        </option>
+
+                    </select>
+
+
+                    <button class="reset-btn" id="resetFilters" type="button">
+
+                        Reset
+
+                    </button>
+
+                </div>
+
+
+
+                <!-- TABLE -->
+                <div class="table-container">
+
+                    <table class="cashflow-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>TRANSACTION</th>
+
+                                <th>DATE & TIME</th>
+
+                                <th>TYPE</th>
+
+                                <th>ACCOUNT</th>
+
+                                <th>CATEGORY</th>
+
+                                <th>DESCRIPTION</th>
+
+                                <th>CASH IN</th>
+
+                                <th>CASH OUT</th>
+
+                                <th>ACCOUNT BALANCE</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="cashflowTableBody"></tbody>
+
+                    </table>
+
+
+                    <div class="empty-state" id="emptyState">
+
+                        <div class="empty-icon">
+                            ₱
+                        </div>
+
+                        <h3>
+                            No cash flow records found
+                        </h3>
+
+                        <p>
+                            Cash flow records will appear here
+                            when transactions are recorded.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- PAGINATION -->
+                <div class="pagination">
+
+                    <span id="paginationInfo">
+                        Showing 0-0 of 0 transactions
+                    </span>
+
+                    <div class="pagination-buttons">
+
+                        <button id="previousPage" type="button">
+
+                            ‹
+
+                        </button>
+
+                        <span id="currentPage">
+                            1
+                        </span>
+
+                        <button id="nextPage" type="button">
+
+                            ›
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+
+    <!-- NEW TRANSACTION MODAL -->
+    <div class="modal-overlay" id="transactionModal">
+        <div class="expense-modal transaction-modal">
+            <div class="modal-header">
+                <div>
+                    <h2>New Transaction</h2>
+                    <p>Record money moving into or out of a business account.</p>
+                </div>
+                <button class="close-modal" id="closeTransactionModal" type="button" aria-label="Close">×</button>
+            </div>
+
+            <form id="transactionForm" class="expense-form">
+                <div class="form-group">
+                    <label for="transactionCategory">Category</label>
+                    <select id="transactionCategory" required>
+                        <option value="">Select category</option>
+                        <option value="Salary">Salary</option>
+                        <option value="Expenses">Expenses</option>
+                        <option value="Cash Out">Cash Out</option>
+                        <option value="Cash In">Cash In</option>
+                    </select>
+                    <small class="category-hint" id="transactionTypeHint">Choose a category to determine whether this is cash in or cash out.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionAccount">Account</label>
+                    <select id="transactionAccount" required>
+                        <option value="">Select account</option>
+                        <option value="Cash">Cash</option>
+                        <option value="GCash">GCash</option>
+                        <option value="BDO">BDO</option>
+                        <option value="BIBO">BIBO</option>
+                        <option value="BPI">BPI</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionDescription">Description</label>
+                    <input type="text" id="transactionDescription" placeholder="Enter description or recipient name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionAmount">Amount</label>
+                    <div class="amount-input">
+                        <span>₱</span>
+                        <input type="number" id="transactionAmount" min="0.01" step="0.01" placeholder="0.00" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionDate">Date</label>
+                    <input type="datetime-local" id="transactionDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionReference">Reference Number</label>
+                    <input type="text" id="transactionReference" placeholder="Optional reference">
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="transactionNotes">Notes</label>
+                    <textarea id="transactionNotes" rows="3" placeholder="Additional notes..."></textarea>
+                </div>
+
+                <div class="form-actions full-width">
+                    <button type="button" class="cancel-btn" id="cancelTransaction">Cancel</button>
+                    <button type="submit" class="save-expense-btn" id="saveTransactionButton">Save Transaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CHART.JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- SIDEBAR -->
+    <!-- CASH FLOW -->
+    <script type="module" src="ADMIN/JS/cash-flow.js">
+    </script>
+
+
+
+</body>
+
+</html>

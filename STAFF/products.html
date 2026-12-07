@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <style>html.auth-pending body { visibility: hidden !important; }</style>
+    <script>document.documentElement.classList.add("auth-pending");</script>
+    <script type="module" src="../Firebase/route-guard.js?role=staff"></script>
+<link rel="icon" type="image/png" href="../assets/LOGO1111.jpg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>StockMaster - Staff Products</title>
+    <link rel="stylesheet" href="staff-sidebar.css">
+    <link rel="stylesheet" href="CSS/products.css">
+</head>
+
+<body>
+    <div class="staff-app">
+        <div id="sidebar-container">
+        <aside class="staff-sidebar" id="staffSidebar">
+            <div class="staff-brand">
+                <div class="staff-logo">SM</div>
+                <div class="staff-brand-text">
+                    <strong>StockMaster</strong>
+                    <span>Management Suite</span>
+                </div>
+            </div>
+            <button class="staff-new-transaction" id="staffNewTransaction" type="button">
+                <span>＋</span>
+                <span>New Transaction</span>
+            </button>
+            <nav class="staff-navigation" id="staffNavigation">
+                <a href="dashboard.html" data-page="dashboard.html"><span
+                        class="staff-nav-icon">⌂</span><span>Dashboard</span></a>
+                <a href="pos.html" data-page="pos.html"><span class="staff-nav-icon">▣</span><span>POS Terminal</span></a>
+                <a href="sales.html" data-page="sales.html"><span class="staff-nav-icon">▤</span><span>Sales</span></a>
+                <a href="inventory.html" data-page="inventory.html"><span
+                        class="staff-nav-icon">▱</span><span>Inventory</span></a>
+                <a href="products.html" data-page="products.html"><span class="staff-nav-icon">▦</span><span>Products</span></a>
+                <a href="cash-flow.html" data-page="cash-flow.html"><span class="staff-nav-icon">₱</span><span>Cash
+                        Flow</span></a>
+            </nav>
+            <div class="staff-sidebar-bottom">
+                <div class="staff-account">
+                    <div class="staff-account-avatar" id="staffAccountAvatar">--</div>
+                    <div class="staff-account-info">
+                        <strong id="staffAccountName">Loading...</strong>
+                        <span id="staffAccountRole">Staff / Cashier</span>
+                    </div>
+                </div>
+                <button class="staff-logout" id="staffLogout" type="button"><span>↪</span><span>Logout</span></button>
+            </div>
+        </aside>
+    </div>
+        <main class="staff-main">
+            <header class="topbar">
+                <div class="search-box"><span>⌕</span><input type="text" id="globalSearch"
+                        placeholder="Search products, orders, customers..."></div>
+                <div class="profile">
+                    <div class="profile-text"><strong id="staffName">Loading...</strong><small>Staff / Cashier</small>
+                    </div>
+                    <div class="avatar" id="staffAvatar">--</div>
+                </div>
+            </header>
+            <section class="products-content">
+                <div class="page-heading">
+                    <div>
+                        <h1>Product Catalog</h1>
+                        <p>View products, packages, and insurance available in the catalog.</p>
+                    </div>
+                    <div class="product-status"><span></span>Live Catalog</div>
+                </div>
+                <div id="productsError" class="products-error">
+                    <div><strong>Unable to load catalog</strong>
+                        <p id="productsErrorMessage">Please check your Firebase connection and permissions.</p>
+                    </div><button id="retryButton">Try Again</button>
+                </div>
+                <div class="summary">
+                    <div class="summary-card">
+                        <div class="summary-icon blue">▦</div>
+                        <div><span>TOTAL ITEMS</span><strong id="totalProducts">0</strong><small>Products, packages &
+                                insurance</small></div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon green">✓</div>
+                        <div><span>AVAILABLE</span><strong id="availableProducts">0</strong><small>Items with
+                                stock</small></div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon orange">!</div>
+                        <div><span>LOW STOCK</span><strong id="lowStockProducts">0</strong><small>Needs
+                                attention</small></div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon red">×</div>
+                        <div><span>OUT OF STOCK</span><strong id="outOfStockProducts">0</strong><small>Currently
+                                unavailable</small></div>
+                    </div>
+                </div>
+                <div class="filters">
+                    <div class="search-input"><span>⌕</span><input type="text" id="productSearch"
+                            placeholder="Search product, package, insurance or SKU..."></div>
+                    <select id="typeFilter">
+                        <option value="all">All Item Types</option>
+                        <option value="Product">Products</option>
+                        <option value="Package">Packages</option>
+                        <option value="Insurance">Insurance</option>
+                    </select>
+                    <select id="categoryFilter">
+                        <option value="all">All Categories</option>
+                    </select>
+                    <select id="stockFilter">
+                        <option value="all">All Stock Status</option>
+                        <option value="available">Available</option>
+                        <option value="low">Low Stock</option>
+                        <option value="out">Out of Stock</option>
+                    </select>
+                    <button id="resetFilters">Reset</button>
+                    <button id="refreshProducts">↻</button>
+                </div>
+                <div class="products-panel">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ITEM</th>
+                                    <th>SKU</th>
+                                    <th>TYPE / CATEGORY</th>
+                                    <th>SELLING PRICE</th>
+                                    <th>STOCK</th>
+                                    <th>STATUS</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsBody">
+                                <tr>
+                                    <td colspan="7" class="empty-cell">Loading catalog...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-footer"><span id="resultCount">Showing 0 items</span>
+                        <div class="pagination"><button id="previousPage">‹</button><span
+                                id="pageNumber">1</span><button id="nextPage">›</button></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <div id="productModal" class="modal">
+        <div class="product-modal-box">
+            <div class="modal-header">
+                <div>
+                    <h2>Item Details</h2>
+                    <p id="modalProductId">Item information</p>
+                </div><button id="closeModal">×</button>
+            </div>
+            <div class="product-preview">
+                <div class="product-symbol">₱</div>
+                <div>
+                    <h3 id="modalProductName">—</h3>
+                    <p id="modalProductSku">—</p>
+                </div>
+            </div>
+            <div class="product-details">
+                <div class="detail-box"><span>TYPE / CATEGORY</span><strong id="modalCategory">—</strong></div>
+                <div class="detail-box"><span>SELLING PRICE</span><strong id="modalPrice">₱0.00</strong></div>
+                <div class="detail-box"><span>CURRENT STOCK</span><strong id="modalStock">0</strong></div>
+                <div class="detail-box"><span>LOW STOCK LEVEL</span><strong id="modalThreshold">0</strong></div>
+            </div>
+            <div class="modal-status" id="modalStatusBox"><span>Inventory Status</span><strong
+                    id="modalStatus">—</strong></div>
+            <div class="modal-note">Items can only be added or modified by an administrator.</div>
+        </div>
+    </div>
+    <script type="module" src="JS/products.js"></script>
+    <script type="module" src="staff-sidebar.js"></script>
+</body>
+
+</html>

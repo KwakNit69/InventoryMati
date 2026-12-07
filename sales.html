@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <style>html.auth-pending body { visibility: hidden !important; }</style>
+    <script>document.documentElement.classList.add("auth-pending");</script>
+    <script type="module" src="Firebase/route-guard.js?role=admin"></script>
+    <link rel="icon" type="image/png" href="assets/LOGO1111.jpg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>StockMaster - Sales</title>
+    <link rel="stylesheet" href="ADMIN/CSS/sales.css">
+    <link rel="stylesheet" href="sidebar.css">
+    <script src="sidebar.js" defer></script>
+</head>
+
+<body>
+    <div class="app-shell">
+        <div id="sidebar-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-mark">SM</div>
+                <div class="brand-copy">
+                    <strong>StockMaster</strong>
+                    <span>Inventory &amp; POS</span>
+                </div>
+            </div>
+
+            <a href="pos.html" class="new-transaction">
+                <span class="transaction-icon">＋</span>
+                <span>New Transaction</span>
+                <span class="transaction-arrow">→</span>
+            </a>
+
+            <div class="sidebar-section-title">Workspace</div>
+            <nav class="sidebar-nav" id="sidebarNav">
+                <a href="admin-dashboard.html" class="nav-item" data-page="admin-dashboard.html">
+                    <span class="nav-icon">⌂</span><span class="nav-label">Dashboard</span>
+                </a>
+                <a href="products.html" class="nav-item" data-page="products.html">
+                    <span class="nav-icon">▦</span><span class="nav-label">Products</span>
+                </a>
+                <a href="inventory.html" class="nav-item" data-page="inventory.html">
+                    <span class="nav-icon">▱</span><span class="nav-label">Inventory</span>
+                </a>
+                <a href="pos.html" class="nav-item" data-page="pos.html">
+                    <span class="nav-icon">▣</span><span class="nav-label">POS Terminal</span>
+                </a>
+                <a href="sales.html" class="nav-item" data-page="sales.html">
+                    <span class="nav-icon">▤</span><span class="nav-label">Sales</span>
+                </a>
+                <a href="cash-flow.html" class="nav-item" data-page="cash-flow.html">
+                    <span class="nav-icon">₱</span><span class="nav-label">Cash Flow</span>
+                </a>
+                <a href="pending-transactions.html" class="nav-item" data-page="pending-transactions.html">
+                    <span class="nav-icon">◷</span><span class="nav-label">Pending Transactions</span>
+                </a>
+                <a href="reports.html" class="nav-item" data-page="reports.html">
+                    <span class="nav-icon">▥</span><span class="nav-label">Reports</span>
+                </a>
+                <a href="staff.html" class="nav-item" data-page="staff.html">
+                    <span class="nav-icon">♙</span><span class="nav-label">Staff</span>
+                </a>
+                <a href="categories.html" class="nav-item" data-page="categories.html">
+                    <span class="nav-icon">♧</span><span class="nav-label">Categories</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-footer-label">ACCOUNT</div>
+                <a href="#" class="bottom-item" id="settingsLink">
+                    <span class="bottom-icon">⚙</span><span>Settings</span>
+                </a>
+                <a href="#" class="bottom-item" id="helpLink">
+                    <span class="bottom-icon">?</span><span>Help Center</span>
+                </a>
+                <a href="login.html" class="bottom-item logout-item" id="logoutLink">
+                    <span class="bottom-icon">↪</span><span>Logout</span>
+                </a>
+            </div>
+        </aside>
+    </div>
+        <main class="sales-main">
+            <header class="topbar">
+                <div class="search-box">
+                    <span>⌕</span>
+                    <input type="text" id="globalSearch" placeholder="Search transactions, customers, cashiers...">
+                    <small>⌘</small>
+                    <small>K</small>
+                </div>
+                <div class="profile">
+                    <span class="notification">♧</span>
+                    <div class="profile-name">
+                        <strong id="currentUserName"></strong>
+                        <small id="currentUserRole"></small>
+                    </div>
+                    <div class="avatar" id="currentUserAvatar">
+                    </div>
+                </div>
+            </header>
+            <section class="sales-content">
+                <div class="page-header">
+                    <div>
+                        <h1>Sales</h1>
+                        <p>
+                            View and manage sales transactions.
+                        </p>
+                    </div>
+                    <div class="sales-page-actions">
+                        <button class="export-btn sales-refresh-btn" id="refreshSalesData" type="button">↻ Refresh</button>
+                        <button class="export-btn" id="exportSales" type="button">↓ Export Sales</button>
+                    </div>
+                </div>
+                <div class="sales-summary">
+                    <div class="summary-card">
+                        <div class="summary-icon blue-icon">
+                            ₱
+                        </div>
+                        <div>
+                            <span>TOTAL SALES</span>
+                            <strong id="totalSales">
+                                ₱0.00
+                            </strong>
+                            <small id="totalSalesNote">
+                                Completed sales
+                            </small>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon purple-icon">
+                            #
+                        </div>
+                        <div>
+                            <span>TRANSACTIONS</span>
+                            <strong id="totalTransactions">
+                                0
+                            </strong>
+                            <small>
+                                Completed sales
+                            </small>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon green-icon">
+                            ↗
+                        </div>
+                        <div>
+                            <span>AVERAGE TRANSACTION</span>
+                            <strong id="averageTransaction">
+                                ₱0.00
+                            </strong>
+                            <small>
+                                Per transaction
+                            </small>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon orange-icon">
+                            ◷
+                        </div>
+                        <div>
+                            <span>SELECTED PERIOD SALES</span>
+                            <strong id="todaySales">
+                                ₱0.00
+                            </strong>
+                            <small id="todaySalesNote">
+                                Current filter
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="sales-toolbar">
+                    <div class="sales-search">
+                        <span>⌕</span>
+                        <input type="text" id="salesSearch" placeholder="Search transaction, customer, cashier...">
+                    </div>
+                    <select id="dateFilter">
+                        <option value="all">
+                            All Dates
+                        </option>
+                        <option value="today">
+                            Today
+                        </option>
+                        <option value="yesterday">
+                            Yesterday
+                        </option>
+                        <option value="week">
+                            This Week
+                        </option>
+                        <option value="month">
+                            This Month
+                        </option>
+                        <option value="specific">
+                            Specific Date
+                        </option>
+                    </select>
+                    <input type="date" id="specificDateFilter" class="specific-date-input"
+                        aria-label="Select specific date" title="Select specific date">
+                    <select id="paymentFilter">
+                        <option value="all">
+                            All Payment Methods
+                        </option>
+                    </select>
+                    <select id="statusFilter">
+                        <option value="all">
+                            All Status
+                        </option>
+                    </select>
+                    <button class="reset-btn" id="resetFilters" type="button">
+                        Reset
+                    </button>
+                </div>
+                <div class="sales-table-container">
+                    <table class="sales-table">
+                        <thead>
+                            <tr>
+                                <th>TRANSACTION</th>
+                                <th>DATE & TIME</th>
+                                <th>CUSTOMER</th>
+                                <th>ITEMS</th>
+                                <th>PAYMENT</th>
+                                <th>SUBTOTAL</th>
+                                <th>DISCOUNT</th>
+                                <th>TOTAL</th>
+                                <th>CASHIER</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTableBody"></tbody>
+                    </table>
+                    <div class="empty-state" id="emptyState">
+                        <div class="empty-icon">
+                            ₱
+                        </div>
+                        <h3 id="emptyTitle">
+                            No sales found
+                        </h3>
+                        <p id="emptyMessage">
+                            Sales recorded in Firebase will appear here.
+                        </p>
+                    </div>
+                </div>
+                <div class="pagination">
+                    <span id="paginationInfo">
+                        Showing 0 of 0 transactions
+                    </span>
+                    <div class="pagination-buttons">
+                        <button id="previousPage" type="button">
+                            ‹
+                        </button>
+                        <span id="currentPage">
+                            1
+                        </span>
+                        <button id="nextPage" type="button">
+                            ›
+                        </button>
+                    </div>
+                </div>
+                <div class="sales-breakdown">
+                    <div class="section-header">
+                        <div>
+                            <h2>
+                                Sales Breakdown
+                            </h2>
+                            <p id="breakdownDescription">
+                                Summary of sales by payment method.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="breakdown-grid" id="breakdownGrid">
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <div class="modal-overlay" id="transactionModal">
+        <div class="transaction-modal">
+            <div class="modal-header">
+                <div>
+                    <h2>
+                        Transaction Details
+                    </h2>
+                    <p>
+                        Complete information from Firebase.
+                    </p>
+                </div>
+                <button class="close-modal" id="closeTransactionModal" type="button">
+                    ×
+                </button>
+            </div>
+            <div class="transaction-details">
+                <div class="transaction-top">
+                    <div>
+                        <span>
+                            TRANSACTION
+                        </span>
+                        <strong id="detailTransaction">
+                            -
+                        </strong>
+                    </div>
+                    <div>
+                        <span>
+                            STATUS
+                        </span>
+                        <strong id="detailStatus">
+                            -
+                        </strong>
+                    </div>
+                    <div>
+                        <span>
+                            DATE
+                        </span>
+                        <strong id="detailDate">
+                            -
+                        </strong>
+                    </div>
+                </div>
+                <div class="detail-section">
+                    <h3>
+                        Customer Information
+                    </h3>
+                    <div class="detail-row">
+                        <span>
+                            Customer
+                        </span>
+                        <strong id="detailCustomer">
+                            -
+                        </strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>
+                            Cashier
+                        </span>
+                        <strong id="detailCashier">
+                            -
+                        </strong>
+                    </div>
+                </div>
+                <div class="detail-section">
+                    <h3>
+                        Purchased Items
+                    </h3>
+                    <div class="detail-items" id="detailItems">
+                    </div>
+                </div>
+                <div class="detail-section">
+                    <h3>
+                        Payment Information
+                    </h3>
+                    <div class="detail-row">
+                        <span>
+                            Payment Method
+                        </span>
+                        <strong id="detailPayment">
+                            -
+                        </strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>
+                            Subtotal
+                        </span>
+                        <strong id="detailSubtotal">
+                            ₱0.00
+                        </strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>
+                            Discount
+                        </span>
+                        <strong id="detailDiscount">
+                            ₱0.00
+                        </strong>
+                    </div>
+                    <div class="detail-row detail-total">
+                        <span>
+                            Total
+                        </span>
+                        <strong id="detailTotal">
+                            ₱0.00
+                        </strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>
+                            Cash Received
+                        </span>
+                        <strong id="detailCash">
+                            ₱0.00
+                        </strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>
+                            Change
+                        </span>
+                        <strong id="detailChange">
+                            ₱0.00
+                        </strong>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="close-detail-btn" id="closeDetailButton" type="button">
+                        Close
+                    </button>
+                    <button class="print-detail-btn" id="printTransaction" type="button">
+                        Print Receipt
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="exportModal">
+        <div class="export-modal">
+            <div class="modal-header">
+                <div>
+                    <h2>
+                        Export Sales
+                    </h2>
+                    <p>
+                        Choose which sales period you want to export.
+                    </p>
+                </div>
+                <button class="close-modal" id="closeExportModal" type="button">
+                    ×
+                </button>
+            </div>
+            <div class="export-content">
+                <label for="exportDateFilter">
+                    Export Period
+                </label>
+                <select id="exportDateFilter">
+                    <option value="filtered">
+                        Current Filtered Results
+                    </option>
+                    <option value="today">
+                        Today
+                    </option>
+                    <option value="yesterday">
+                        Yesterday
+                    </option>
+                    <option value="week">
+                        This Week
+                    </option>
+                    <option value="month">
+                        This Month
+                    </option>
+                    <option value="specific">
+                        Specific Date
+                    </option>
+                </select>
+                <div id="exportSpecificDateWrapper" class="export-date-wrapper">
+                    <label for="exportSpecificDate">
+                        Specific Date
+                    </label>
+                    <input type="date" id="exportSpecificDate">
+                </div>
+                <div id="exportPreview" class="export-preview">
+                    <span>
+                        Transactions to export
+                    </span>
+                    <strong id="exportCount">
+                        0
+                    </strong>
+                </div>
+                <div class="export-actions">
+                    <button class="close-detail-btn" id="cancelExport" type="button">
+                        Cancel
+                    </button>
+                    <button class="print-detail-btn" id="confirmExport" type="button">
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="ADMIN/JS/sales.js">
+    </script>
+</body>
+
+</html>
