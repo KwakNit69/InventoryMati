@@ -1,7 +1,7 @@
 import { auth } from "../Firebase/firebase-config.js";
 import { signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 const navigation = document.querySelectorAll(".staff-navigation a");
-const currentFile = window.location.pathname.split("/").pop().toLowerCase();
+const currentFile = new URLSearchParams(window.location.search).get("page")?.split("/").pop().toLowerCase() || window.location.pathname.split("/").pop().toLowerCase();
 navigation.forEach(link => {
     const target = (link.getAttribute("data-page") || link.getAttribute("href") || "").toLowerCase();
     if (currentFile === target) {
@@ -34,7 +34,13 @@ if (avatarElement) {
 const newTransaction = document.getElementById("staffNewTransaction");
 if (newTransaction) {
     newTransaction.addEventListener("click", () => {
-        window.location.href = "pos.html";
+        if (window.self !== window.top) {
+            window.top.dispatchEvent(new CustomEvent("app:navigate", { detail: { page: "STAFF/pos.html" } }));
+        } else if (window.location.pathname.endsWith("staff-app.html")) {
+            window.dispatchEvent(new CustomEvent("app:navigate", { detail: { page: "STAFF/pos.html" } }));
+        } else {
+            window.location.href = "pos.html";
+        }
     });
 }
 const logoutButton = document.getElementById("staffLogout");
@@ -46,7 +52,10 @@ if (logoutButton) {
         try {
             await signOut(auth);
             sessionStorage.clear();
-            window.location.href = "../login.html?role=staff";
+            for (const key of ["userName", "userRole", "userEmail", "userUid", "selectedRole"]) {
+                localStorage.removeItem(key);
+            }
+            window.location.replace("../login.html?role=staff");
         } catch (error) {
             console.error("Logout error:", error);
             logoutButton.disabled = false;

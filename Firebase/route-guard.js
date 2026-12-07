@@ -7,17 +7,33 @@ const isStaffRoute = requestedRole === "staff";
 const loginUrl = isStaffRoute ? "../login.html?role=staff" : "login.html?role=admin";
 const staffHomeUrl = isStaffRoute ? "dashboard.html" : "STAFF/dashboard.html";
 const adminHomeUrl = isStaffRoute ? "../admin-dashboard.html" : "admin-dashboard.html";
-let handled = false;
+let checkSequence = 0;
+let authUnsubscribe = null;
 
 function redirect(url) {
-    window.location.replace(url);
+    if (window.self !== window.top) {
+        window.top.location.replace(url);
+    } else {
+        window.location.replace(url);
+    }
+}
+
+function routeAuthorizedPageIntoShell() {
+    const pathname = window.location.pathname;
+    const file = pathname.split("/").filter(Boolean).pop()?.toLowerCase() || "";
+    if (file === "admin-app.html" || file === "staff-app.html" || file === "test.html") return false;
+    const page = isStaffRoute ? `STAFF/${file}` : file;
+    const shell = isStaffRoute ? "../staff-app.html" : "admin-app.html";
+    redirect(`${shell}?page=${encodeURIComponent(page)}`);
+    return true;
 }
 
 function normalizeRole(value) {
     return String(value || "").trim().toLowerCase();
 }
 
-async function authorize(user) {
+async function authorize(user, checkId) {
+    if (checkId !== checkSequence) return;
     if (!user) {
         redirect(loginUrl);
         return;
@@ -25,6 +41,7 @@ async function authorize(user) {
 
     try {
         const profileSnapshot = await getDoc(doc(db, "users", user.uid));
+        if (checkId !== checkSequence) return;
         if (!profileSnapshot.exists()) {
             await signOut(auth);
             redirect(loginUrl);
@@ -33,8 +50,7 @@ async function authorize(user) {
 
         const profile = profileSnapshot.data();
         const role = normalizeRole(profile.role);
-        const status = normalizeRole(profile.status);
-        const active = status === "active";
+        const active = normalizeRole(profile.status) === "active";
         const admin = ["admin", "administrator", "administrator / admin"].includes(role);
         const staff = ["staff", "cashier", "staff / cashier"].includes(role);
 
@@ -43,7 +59,6 @@ async function authorize(user) {
             redirect(loginUrl);
             return;
         }
-
         if (isStaffRoute && !staff && admin) {
             redirect(adminHomeUrl);
             return;
@@ -53,6 +68,7 @@ async function authorize(user) {
             return;
         }
 
+        if (window.self === window.top && routeAuthorizedPageIntoShell()) return;
         document.documentElement.classList.remove("auth-pending");
     } catch (error) {
         console.error("Page authorization check failed:", error);
@@ -65,8 +81,26 @@ async function authorize(user) {
     }
 }
 
-onAuthStateChanged(auth, user => {
-    if (handled) return;
-    handled = true;
-    void authorize(user);
+function verifyCurrentSession() {
+    const checkId = ++checkSequence;
+    document.documentElement.classList.add("auth-pending");
+    if (authUnsubscribe) {
+        authUnsubscribe();
+        authUnsubscribe = null;
+    }
+
+    authUnsubscribe = onAuthStateChanged(auth, user => {
+        const authCheckId = ++checkSequence;
+        document.documentElement.classList.add("auth-pending");
+        void authorize(user, authCheckId);
+    });
+}
+
+window.addEventListener("pagehide", () => {
+    document.documentElement.classList.add("auth-pending");
 });
+window.addEventListener("pageshow", event => {
+    if (event.persisted) verifyCurrentSession();
+});
+
+verifyCurrentSession();
