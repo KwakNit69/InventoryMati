@@ -7,7 +7,7 @@
 // FIREBASE
 // =========================================================
 
-import { db } from "../../firebase-config.js";
+import { db } from "./firebase-config.js";
 
 import {
   collection,
@@ -19,7 +19,7 @@ import {
   query,
   where,
   serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+} from "./firestore-compat.js";
 
 
 // =========================================================

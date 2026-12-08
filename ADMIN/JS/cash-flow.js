@@ -1,5 +1,5 @@
 import { db, auth } from "../../Firebase/firebase-config.js";
-import { collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import { collection, getDocs, addDoc, serverTimestamp } from "../../Firebase/firestore-compat.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 let cashFlowData = [];
 let salesData = [];

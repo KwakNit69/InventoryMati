@@ -1,6 +1,6 @@
 import { auth, db } from "../../Firebase/firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-import { collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import { collection, getDocs, addDoc, serverTimestamp } from "../../Firebase/firestore-compat.js";
 const cashflowBody = document.getElementById("cashflowBody");
 const cashflowSearch = document.getElementById("cashflowSearch");
 const periodFilter = document.getElementById("periodFilter");

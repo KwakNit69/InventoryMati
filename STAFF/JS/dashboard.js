@@ -1,6 +1,6 @@
 import { auth, db } from "../../Firebase/firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-import { collection, getDocs, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import { collection, getDocs, query, where, orderBy, limit } from "../../Firebase/firestore-compat.js";
 const todaySalesElement = document.getElementById("todaySales");
 const todayTransactionsElement = document.getElementById("todayTransactions");
 const transactionCountElement = document.getElementById("transactionCount");

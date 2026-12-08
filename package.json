@@ -1,0 +1,22 @@
+{
+  "name": "inventory-system-mati",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "netlify dev",
+    "db:schema": "node --env-file=.env scripts/apply-schema.mjs",
+    "db:verify": "node --env-file=.env scripts/verify-neon.mjs",
+    "migrate:firestore": "node --env-file=.env scripts/migrate-firestore-to-neon.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "firebase-admin": "^14.5.1",
+    "jose": "^6.3.0"
+  },
+  "devDependencies": {
+    "netlify-cli": "^27.23.1"
+  }
+}

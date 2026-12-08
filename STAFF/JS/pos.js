@@ -8,7 +8,7 @@ import {
     getDoc,
     doc,
     runTransaction
-} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+} from "../../Firebase/firestore-compat.js";
 const productsGrid =
     document.getElementById("productsGrid");
 const productSearch =

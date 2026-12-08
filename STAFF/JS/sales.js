@@ -1,6 +1,6 @@
     import { auth, db } from "../../Firebase/firebase-config.js";
     import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-    import { collection, getDocs } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+    import { collection, getDocs } from "../../Firebase/firestore-compat.js";
     const salesBody = document.getElementById("salesBody");
     const salesSearch = document.getElementById("salesSearch");
     const dateFilter = document.getElementById("dateFilter");

@@ -1,5 +1,5 @@
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-import { doc, getDoc } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import { doc, getDoc } from "./firestore-compat.js";
 import { auth, db } from "./firebase-config.js";
 
 const requestedRole = new URL(import.meta.url).searchParams.get("role") || "admin";

@@ -1,5 +1,5 @@
 import { db, auth } from "../../Firebase/firebase-config.js";
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, where, serverTimestamp } from "../../Firebase/firestore-compat.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 const tableBody = document.getElementById("productTableBody");
 const productModal = document.getElementById("productModal");

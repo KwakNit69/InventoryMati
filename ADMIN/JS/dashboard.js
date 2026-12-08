@@ -2,7 +2,7 @@
     import {
         collection,
         getDocs
-    } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+    } from "../../Firebase/firestore-compat.js";
     /* =========================================================
        CONFIGURATION
        ========================================================= */
