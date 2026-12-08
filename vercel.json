@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:apiPath*",
+      "destination": "/api/handler?__apiPath=:apiPath*"
+    }
+  ]
+}

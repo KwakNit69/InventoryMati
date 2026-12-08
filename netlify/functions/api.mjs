@@ -75,7 +75,9 @@ function canWrite(actor, collection, method) {
 }
 
 function decodedPath(url) {
-  return url.pathname.replace(/^\/(?:api|\.netlify\/functions\/api)\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+  const rewrittenPath = url.searchParams.get("__apiPath");
+  const path = rewrittenPath ?? url.pathname.replace(/^\/(?:api|\.netlify\/functions\/api)\/?/, "");
+  return path.split("/").filter(Boolean).map(decodeURIComponent);
 }
 
 function jsonPath(field) {
@@ -235,3 +237,4 @@ export default async function handler(request) {
     return json({ error: error.message || "Unexpected server error." }, error.status || 500);
   }
 }
+
