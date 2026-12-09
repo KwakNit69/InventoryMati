@@ -1,15 +1,14 @@
 import { auth, db } from "./firebase-config.js";
 import {
-  addDoc as fbAddDoc, collection as fbCollection, deleteDoc as fbDeleteDoc,
-  doc as fbDoc, getDoc as fbGetDoc, getDocs as fbGetDocs, limit as fbLimit,
-  onSnapshot as fbOnSnapshot, orderBy as fbOrderBy, query as fbQuery,
-  runTransaction as fbRunTransaction, serverTimestamp as fbServerTimestamp,
-  setDoc as fbSetDoc, updateDoc as fbUpdateDoc, where as fbWhere, writeBatch as fbWriteBatch
+  collection as fbCollection, doc as fbDoc, limit as fbLimit,
+  orderBy as fbOrderBy, query as fbQuery, serverTimestamp as fbServerTimestamp,
+  where as fbWhere
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
 const API = "/api";
 const SERVER_TIME = Object.freeze({ __serverTimestamp: true });
 const ref = (kind, collectionName, id) => ({ kind, collectionName, id: id == null ? null : String(id), constraints: [] });
+const databaseRef = db;
 let readyUntil = 0;
 let neonReady = false;
 let readyCheck;
@@ -17,38 +16,44 @@ let readyCheck;
 async function useNeon() {
   if (Date.now() < readyUntil) return neonReady;
   if (!readyCheck) {
-    readyCheck = fetch(API + "/status", { cache: "no-store" })
-      .then(response => response.ok ? response.json() : { neonReady: false })
-      .then(result => { neonReady = result.neonReady === true; readyUntil = Date.now() + 15000; return neonReady; })
-      .catch(() => { neonReady = false; readyUntil = Date.now() + 15000; return false; })
+    readyCheck = fetch(API + "/status", { cache: "no-store", signal: AbortSignal.timeout(8000) })
+      .then(async response => {
+        if (!response.ok) throw new Error(`Neon status check failed (${response.status}); refusing to switch to a different database.`);
+        const result = await response.json();
+        if (result.neonReady !== true) throw new Error("Neon is not ready; refusing to read or write to the separate Firebase database.");
+        neonReady = true;
+        readyUntil = Date.now() + 15000;
+        return true;
+      })
+      .catch(error => {
+        neonReady = false;
+        readyUntil = Date.now() + 3000;
+        console.error("Database connection unavailable:", error);
+        throw error;
+      })
       .finally(() => { readyCheck = null; });
   }
   return readyCheck;
 }
 
-function nativeRef(reference) {
-  let result = fbCollection(db, reference.collectionName);
-  if (reference.kind === "document") return fbDoc(db, reference.collectionName, reference.id);
-  const constraints = [];
-  for (const item of reference.constraints || []) {
-    if (item.type === "where") constraints.push(fbWhere(item.field, item.op, nativeValue(item.value)));
-    if (item.type === "orderBy") constraints.push(fbOrderBy(item.field, item.direction));
-    if (item.type === "limit") constraints.push(fbLimit(item.count));
+export function collection(parent, name) {
+  if (typeof parent === "string" && name === undefined) return ref("collection", parent);
+  if (parent === databaseRef && typeof name === "string") return ref("collection", name);
+  throw new Error("Invalid collection reference.");
+}
+export function doc(...args) {
+  let parent, id;
+  if (args.length === 1) {
+    [parent] = args;
+  } else if (args[0] === databaseRef) {
+    [, parent, id] = args;
+    if (typeof parent === "string") return ref("document", parent, id);
+  } else {
+    [parent, id] = args;
   }
-  return constraints.length ? fbQuery(result, ...constraints) : result;
-}
-
-function nativeValue(value) {
-  if (Array.isArray(value)) return value.map(nativeValue);
-  if (!value || typeof value !== "object") return value;
-  if (value.__serverTimestamp === true) return fbServerTimestamp();
-  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, nativeValue(item)]));
-}
-
-export function collection(_db, name) { return ref("collection", name); }
-export function doc(_db, parent, id) {
-  if (typeof parent === "string") return ref("document", parent, id);
-  if (parent?.kind === "collection") return ref("document", parent.collectionName, id || crypto.randomUUID().replaceAll("-", "").slice(0, 20));
+  if (parent?.kind === "collection") {
+    return ref("document", parent.collectionName, id || crypto.randomUUID().replaceAll("-", "").slice(0, 20));
+  }
   throw new Error("Invalid document reference.");
 }
 export function where(field, op, value) { return { type: "where", field, op, value }; }
@@ -120,39 +125,39 @@ function queryParams(reference) {
 }
 
 export async function getDoc(reference) {
-  if (!(await useNeon())) return fbGetDoc(nativeRef(reference));
+  await useNeon();
   const result = await request("/collections/" + encodeURIComponent(reference.collectionName) + "/" + encodeURIComponent(reference.id));
   const snapshot = documentSnapshot(result.document);
   snapshot.ref = reference;
   return snapshot;
 }
 export async function getDocs(reference) {
-  if (!(await useNeon())) return fbGetDocs(nativeRef(reference));
+  await useNeon();
   const params = queryParams(reference);
   const result = await request("/collections/" + encodeURIComponent(reference.collectionName) + (params ? "?" + params : ""));
   return querySnapshot(result.documents || [], reference.collectionName);
 }
 export async function addDoc(reference, data) {
-  if (!(await useNeon())) return fbAddDoc(nativeRef(reference), nativeValue(data));
+  await useNeon();
   const result = await request("/collections/" + encodeURIComponent(reference.collectionName), {
     method: "POST", body: JSON.stringify({ id: crypto.randomUUID().replaceAll("-", "").slice(0, 20), data })
   });
   return ref("document", reference.collectionName, result.document.id);
 }
 export async function setDoc(reference, data, options) {
-  if (!(await useNeon())) return fbSetDoc(nativeRef(reference), nativeValue(data), options);
+  await useNeon();
   await request("/collections/" + encodeURIComponent(reference.collectionName) + "/" + encodeURIComponent(reference.id), {
     method: "PUT", body: JSON.stringify({ data, merge: Boolean(options?.merge) })
   });
 }
 export async function updateDoc(reference, data) {
-  if (!(await useNeon())) return fbUpdateDoc(nativeRef(reference), nativeValue(data));
+  await useNeon();
   await request("/collections/" + encodeURIComponent(reference.collectionName) + "/" + encodeURIComponent(reference.id), {
     method: "PUT", body: JSON.stringify({ data, merge: true })
   });
 }
 export async function deleteDoc(reference) {
-  if (!(await useNeon())) return fbDeleteDoc(nativeRef(reference));
+  await useNeon();
   await request("/collections/" + encodeURIComponent(reference.collectionName) + "/" + encodeURIComponent(reference.id), { method: "DELETE" });
 }
 
@@ -169,30 +174,14 @@ export function writeBatch() {
     delete(reference) { add(writeOperation("delete", reference)); return this; },
     async commit() {
       committed = true;
-      if (!(await useNeon())) {
-        const batch = fbWriteBatch(db);
-        for (const operation of operations) {
-          const target = nativeRef(operation.reference);
-          if (operation.type === "delete") batch.delete(target);
-          else if (operation.type === "update") batch.update(target, nativeValue(operation.data));
-          else batch.set(target, nativeValue(operation.data), operation.merge ? { merge: true } : undefined);
-        }
-        return batch.commit();
-      }
+      await useNeon();
       await request("/batch", { method: "POST", body: JSON.stringify({ operations }) });
     }
   };
 }
 
 export async function runTransaction(_db, callback, options) {
-  if (!(await useNeon())) {
-    return fbRunTransaction(db, transaction => callback({
-      async get(reference) { return transaction.get(nativeRef(reference)); },
-      set(reference, data, setOptions) { transaction.set(nativeRef(reference), nativeValue(data), setOptions); return this; },
-      update(reference, data) { transaction.update(nativeRef(reference), nativeValue(data)); return this; },
-      delete(reference) { transaction.delete(nativeRef(reference)); return this; }
-    }), options);
-  }
+  await useNeon();
   const maxAttempts = Math.max(1, Math.min(Number(options?.maxAttempts || 5), 8));
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     const reads = new Map(), operations = [];
@@ -228,13 +217,6 @@ export function onSnapshot(reference, nextOrOptions, observerOrError, maybeError
       : { next: observerOrError?.next, error: observerOrError?.error || maybeError };
   let stopped = false, busy = false, timer, nativeUnsubscribe;
   let previous = "";
-  const startFallback = () => {
-    if (stopped || nativeUnsubscribe) return;
-    const native = nativeRef(reference);
-    nativeUnsubscribe = typeof nextOrOptions === "function"
-      ? fbOnSnapshot(native, observer.next, observer.error)
-      : fbOnSnapshot(native, nextOrOptions || {}, observer.next, observer.error);
-  };
   const poll = async () => {
     if (stopped || busy || !(await useNeon())) return;
     busy = true;
@@ -247,7 +229,7 @@ export function onSnapshot(reference, nextOrOptions, observerOrError, maybeError
     } catch (cause) { observer.error?.(cause); }
     finally { busy = false; }
   };
-  void useNeon().then(enabled => { if (enabled) void poll(); else startFallback(); });
+  void useNeon().then(() => poll()).catch(error => observer.error?.(error));
   timer = setInterval(poll, 10000);
   return () => { stopped = true; clearInterval(timer); nativeUnsubscribe?.(); };
 }
