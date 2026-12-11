@@ -70,6 +70,7 @@ async function authorize(user, checkId) {
 
         if (window.self === window.top && routeAuthorizedPageIntoShell()) return;
         document.documentElement.classList.remove("auth-pending");
+        window.dispatchEvent(new Event("app:page-authorized"));
     } catch (error) {
         console.error("Page authorization check failed:", error);
         try {

@@ -12,6 +12,27 @@ const databaseRef = db;
 let readyUntil = 0;
 let neonReady = false;
 let readyCheck;
+let inFlightRequests = 0;
+let pageAuthorized = false;
+let pageDataReadySent = false;
+let pageIdleTimer;
+
+function schedulePageDataReady() {
+  if (!pageAuthorized || pageDataReadySent) return;
+  clearTimeout(pageIdleTimer);
+  pageIdleTimer = setTimeout(() => {
+    if (inFlightRequests !== 0 || pageDataReadySent) return;
+    pageDataReadySent = true;
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: "mati-page-data-ready" }, location.origin);
+    }
+  }, 350);
+}
+
+window.addEventListener("app:page-authorized", () => {
+  pageAuthorized = true;
+  schedulePageDataReady();
+});
 
 async function useNeon() {
   if (Date.now() < readyUntil) return neonReady;
@@ -68,22 +89,28 @@ async function request(path, options) {
   const user = auth.currentUser;
   if (!user) throw new Error("Please sign in again.");
   const token = await user.getIdToken();
-  const response = await fetch(API + path, {
-    ...options,
-    headers: {
-      authorization: "Bearer " + token,
-      "content-type": "application/json",
-      ...(options?.headers || {})
-    },
-    cache: "no-store"
-  });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(body.error || "Database request failed.");
-    error.code = response.status === 409 ? "aborted" : "unavailable";
-    throw error;
+  inFlightRequests += 1;
+  try {
+    const response = await fetch(API + path, {
+      ...options,
+      headers: {
+        authorization: "Bearer " + token,
+        "content-type": "application/json",
+        ...(options?.headers || {})
+      },
+      cache: "no-store"
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(body.error || "Database request failed.");
+      error.code = response.status === 409 ? "aborted" : "unavailable";
+      throw error;
+    }
+    return body;
+  } finally {
+    inFlightRequests -= 1;
+    schedulePageDataReady();
   }
-  return body;
 }
 
 function documentSnapshot(document) {
@@ -215,10 +242,10 @@ export function onSnapshot(reference, nextOrOptions, observerOrError, maybeError
     : typeof observerOrError === "function"
       ? { next: observerOrError, error: maybeError }
       : { next: observerOrError?.next, error: observerOrError?.error || maybeError };
-  let stopped = false, busy = false, timer, nativeUnsubscribe;
+  let stopped = false, busy = false, timer, nativeUnsubscribe, pageVisible = !document.hidden;
   let previous = "";
   const poll = async () => {
-    if (stopped || busy || !(await useNeon())) return;
+    if (stopped || busy || !pageVisible || document.hidden || !(await useNeon())) return;
     busy = true;
     try {
       const snapshot = reference.kind === "document" ? await getDoc(reference) : await getDocs(reference);
@@ -229,7 +256,14 @@ export function onSnapshot(reference, nextOrOptions, observerOrError, maybeError
     } catch (cause) { observer.error?.(cause); }
     finally { busy = false; }
   };
+  const refreshWhenVisible = () => { if (!document.hidden) void poll(); };
+  const refreshForWorkspace = event => {
+    pageVisible = event.detail?.visible !== false;
+    if (pageVisible) void poll();
+  };
+  document.addEventListener("visibilitychange", refreshWhenVisible);
+  window.addEventListener("app:workspace-visibility", refreshForWorkspace);
   void useNeon().then(() => poll()).catch(error => observer.error?.(error));
   timer = setInterval(poll, 10000);
-  return () => { stopped = true; clearInterval(timer); nativeUnsubscribe?.(); };
+  return () => { stopped = true; clearInterval(timer); document.removeEventListener("visibilitychange", refreshWhenVisible); window.removeEventListener("app:workspace-visibility", refreshForWorkspace); nativeUnsubscribe?.(); };
 }

@@ -1,0 +1,62 @@
+/* Shared AGG palette: deep navy, steel blue, slate, and bronze. */
+:root {
+  color-scheme: light;
+  --agg-ink: #172536;
+  --agg-muted: #647487;
+  --agg-primary: #244f70;
+  --agg-primary-dark: #193b56;
+  --agg-primary-soft: #eaf1f6;
+  --agg-border: #d9e1e8;
+  --agg-surface: #ffffff;
+  --agg-canvas: #f3f6f8;
+  --agg-bronze: #a66b35;
+  --primary: var(--agg-primary);
+  --primary-dark: var(--agg-primary-dark);
+  --primary-soft: var(--agg-primary-soft);
+  --primary-soft-2: #f4f7f9;
+  --primary-border: #c8d7e2;
+  --blue: var(--agg-primary);
+  --blue-dark: var(--agg-primary-dark);
+  --blue-soft: var(--agg-primary-soft);
+  --text: var(--agg-ink);
+  --muted: var(--agg-muted);
+  --border: var(--agg-border);
+  --border-light: #e8edf1;
+  --background: var(--agg-canvas);
+  --bg: var(--agg-canvas);
+  --white: var(--agg-surface);
+  --sm-primary: var(--agg-primary);
+  --sm-primary-dark: var(--agg-primary-dark);
+  --sm-primary-soft: var(--agg-primary-soft);
+}
+
+body {
+  color: var(--agg-ink);
+  background-color: var(--agg-canvas);
+}
+
+:is(button, .button, .btn, [type="submit"], .new-transaction, .brand-mark) {
+  --primary: var(--agg-primary);
+  --primary-dark: var(--agg-primary-dark);
+}
+
+:is(.sidebar, .staff-sidebar) {
+  color: var(--agg-ink);
+  border-color: var(--agg-border);
+}
+
+:is(.nav-item.active, .staff-navigation a.active, .tab-button.active, .filter-button.active) {
+  color: var(--agg-primary-dark);
+  background-color: var(--agg-primary-soft);
+}
+
+:is(input, select, textarea):focus {
+  border-color: #7394ad;
+  outline-color: #7394ad;
+  box-shadow: 0 0 0 3px rgb(36 79 112 / 12%);
+}
+
+/* Keep the brand accent subtle and reserve semantic colors for status. */
+:is(.eyebrow, .section-kicker, .brand-accent) {
+  color: var(--agg-bronze);
+}
