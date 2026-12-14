@@ -1,27 +1,29 @@
-/* Shared AGG palette: deep navy, steel blue, slate, and bronze. */
+/* Shared warm-neutral AGG theme, inspired by the supplied dashboard reference. */
 :root {
   color-scheme: light;
-  --agg-ink: #172536;
-  --agg-muted: #647487;
-  --agg-primary: #244f70;
-  --agg-primary-dark: #193b56;
-  --agg-primary-soft: #eaf1f6;
-  --agg-border: #d9e1e8;
-  --agg-surface: #ffffff;
-  --agg-canvas: #f3f6f8;
-  --agg-bronze: #a66b35;
+  --agg-ink: #302a25;
+  --agg-muted: #81766d;
+  --agg-primary: #73543f;
+  --agg-primary-dark: #533c2d;
+  --agg-primary-soft: #eee4da;
+  --agg-border: #e6ddd4;
+  --agg-surface: #fcfaf7;
+  --agg-canvas: #f4f0eb;
+  --agg-tan: #c4a17e;
+  --agg-shadow: 0 8px 24px rgb(76 55 39 / 6%);
+
   --primary: var(--agg-primary);
   --primary-dark: var(--agg-primary-dark);
   --primary-soft: var(--agg-primary-soft);
-  --primary-soft-2: #f4f7f9;
-  --primary-border: #c8d7e2;
+  --primary-soft-2: #f7f2ed;
+  --primary-border: #d8c5b2;
   --blue: var(--agg-primary);
   --blue-dark: var(--agg-primary-dark);
   --blue-soft: var(--agg-primary-soft);
   --text: var(--agg-ink);
   --muted: var(--agg-muted);
   --border: var(--agg-border);
-  --border-light: #e8edf1;
+  --border-light: #eee7e0;
   --background: var(--agg-canvas);
   --bg: var(--agg-canvas);
   --white: var(--agg-surface);
@@ -30,33 +32,162 @@
   --sm-primary-soft: var(--agg-primary-soft);
 }
 
+html,
 body {
   color: var(--agg-ink);
   background-color: var(--agg-canvas);
 }
 
-:is(button, .button, .btn, [type="submit"], .new-transaction, .brand-mark) {
-  --primary: var(--agg-primary);
-  --primary-dark: var(--agg-primary-dark);
-}
-
 :is(.sidebar, .staff-sidebar) {
   color: var(--agg-ink);
+  background: #f8f5f1;
   border-color: var(--agg-border);
+  box-shadow: 4px 0 22px rgb(76 55 39 / 3%);
+}
+
+:is(.sidebar-brand, .staff-brand, .sidebar-bottom, .staff-sidebar-bottom) {
+  border-color: var(--agg-border);
+}
+
+:is(.brand-copy strong, .staff-brand-text strong, .nav-item, .staff-navigation a, .bottom-item) {
+  color: var(--agg-ink);
+}
+
+:is(.brand-mark, .staff-logo) {
+  background: linear-gradient(140deg, #9b795b, #604632) !important;
+  box-shadow: 0 7px 16px rgb(83 60 45 / 16%);
+}
+
+:is(.new-transaction, .staff-new-transaction) {
+  color: #fff;
+  background: linear-gradient(135deg, #76563f, #4e382b) !important;
+  box-shadow: 0 8px 18px rgb(83 60 45 / 15%);
 }
 
 :is(.nav-item.active, .staff-navigation a.active, .tab-button.active, .filter-button.active) {
   color: var(--agg-primary-dark);
-  background-color: var(--agg-primary-soft);
+  background: #eae0d6;
+}
+
+:is(.nav-item:hover, .staff-navigation a:hover, .bottom-item:hover) {
+  color: var(--agg-primary-dark);
+  background: #f0e8e0;
+}
+
+:is(.card, .panel, .metric, .summary-card, .fund-card, .account-card,
+    .chart-card, .report-chart-card, .status-card, .breakdown-card,
+    .table-card, .content-card, .activity-card, .feature-card, .role-card) {
+  color: var(--agg-ink);
+  background-color: var(--agg-surface);
+  border-color: var(--agg-border);
+  border-radius: 16px;
+  box-shadow: var(--agg-shadow);
+}
+
+:is(input, select, textarea) {
+  color: var(--agg-ink);
+  background-color: #fdfbf8;
+  border-color: #dfd5cb;
 }
 
 :is(input, select, textarea):focus {
-  border-color: #7394ad;
-  outline-color: #7394ad;
-  box-shadow: 0 0 0 3px rgb(36 79 112 / 12%);
+  border-color: #a88b70;
+  outline-color: #a88b70;
+  box-shadow: 0 0 0 3px rgb(115 84 63 / 12%);
 }
 
-/* Keep the brand accent subtle and reserve semantic colors for status. */
+:is(table thead, .table-header, .table-head) {
+  background-color: #f4eee8;
+}
+
+:is(th, .table-header-cell) {
+  color: #76685c;
+}
+
 :is(.eyebrow, .section-kicker, .brand-accent) {
-  color: var(--agg-bronze);
+  color: #906d4e;
+}
+
+:is(.primary, .primary-btn, .btn-primary, .add-product-btn, .add-expense-btn,
+    .save-expense-btn, .adjust-btn, .stock-in-btn, .login-button,
+    [data-variant="primary"]) {
+  border-color: #533c2d;
+  background: linear-gradient(135deg, #76563f, #4e382b) !important;
+  color: #fff;
+}
+
+:is(.pagination-buttons button.active, .page-button.active, .nav-tab.active) {
+  color: #fff;
+  background-color: var(--agg-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.card, .panel, .metric, .summary-card, .fund-card, .account-card,
+      .chart-card, .report-chart-card, .status-card, .breakdown-card,
+      .table-card, .content-card, .activity-card, .feature-card, .role-card) {
+    transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease;
+  }
+}
+
+/* One compact, consistent identity bar for every workspace page. */
+:is(header.topbar, header.staff-topbar) {
+  min-height: 74px;
+  height: 74px;
+  flex: 0 0 74px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 28px;
+  color: var(--agg-ink);
+  background: var(--agg-surface);
+  border-bottom: 1px solid var(--agg-border);
+}
+
+:is(header.topbar, header.staff-topbar)::before {
+  content: "";
+  display: block;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--agg-border);
+  border-radius: 12px;
+  background: #fff url("assets/LOGO1111.jpg") center / contain no-repeat;
+}
+
+:is(header.topbar, header.staff-topbar) :is(.search, .search-box, .staff-search,
+    .notification, .staff-notification, .avatar, .staff-avatar) {
+  display: none !important;
+}
+
+:is(header.topbar, header.staff-topbar) :is(.profile, .staff-profile,
+    .profile-name, .profile-text, .staff-profile-text) {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 3px;
+  margin-left: auto;
+  text-align: right;
+}
+
+:is(header.topbar, header.staff-topbar) :is(.profile-name strong,
+    .profile-text strong, .staff-profile-text strong, #profileName,
+    #currentUserName, #topbarName, #staffName) {
+  color: var(--agg-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+:is(header.topbar, header.staff-topbar) :is(.profile-name small,
+    .profile-text small, .staff-profile-text small, #profileRole,
+    #currentUserRole, #staffRole) {
+  color: var(--agg-muted);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+@media (max-width: 600px) {
+  :is(header.topbar, header.staff-topbar) { padding: 0 16px; }
 }

@@ -1,5 +1,5 @@
 import { db, auth } from "../../Firebase/firebase-config.js";
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "../../Firebase/firestore-compat.js";
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, getDoc, serverTimestamp } from "../../Firebase/firestore-compat.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
 const grid = document.getElementById("grid");
@@ -437,7 +437,7 @@ modal?.addEventListener(
 
 onAuthStateChanged(
   auth,
-  user => {
+  async user => {
     if (!user) {
       console.error(
         "No authenticated user."
@@ -458,5 +458,16 @@ onAuthStateChanged(
     );
 
     loadCategories();
+
+    try {
+      const profileSnapshot = await getDoc(doc(db, "users", user.uid));
+      const profile = profileSnapshot.exists() ? profileSnapshot.data() : {};
+      const profileName = document.getElementById("profileName");
+      const profileRole = document.getElementById("profileRole");
+      if (profileName) profileName.textContent = profile.name || user.displayName || user.email?.split("@")[0] || "User";
+      if (profileRole) profileRole.textContent = profile.role || "Administrator";
+    } catch (error) {
+      console.warn("Could not load the categories page profile:", error);
+    }
   }
 );
