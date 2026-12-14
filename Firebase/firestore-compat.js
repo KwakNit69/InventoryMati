@@ -183,6 +183,10 @@ export async function updateDoc(reference, data) {
     method: "PUT", body: JSON.stringify({ data, merge: true })
   });
 }
+export async function updateOwnProfile(data) {
+  await useNeon();
+  return request("/me/profile", { method: "PATCH", body: JSON.stringify({ data }) });
+}
 export async function deleteDoc(reference) {
   await useNeon();
   await request("/collections/" + encodeURIComponent(reference.collectionName) + "/" + encodeURIComponent(reference.id), { method: "DELETE" });

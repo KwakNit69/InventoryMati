@@ -211,6 +211,26 @@ async function applyBatch(request, actor) {
   }
 }
 
+async function updateOwnProfile(request, actor) {
+  const body = await request.json().catch(() => ({}));
+  const data = body.data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) return json({ error: "Profile data is required." }, 400);
+  const allowedFields = new Set(["name", "email", "updatedAt"]);
+  if (Object.keys(data).some(field => !allowedFields.has(field))) return json({ error: "Only your name and email can be changed here." }, 400);
+  if (data.name !== undefined && (typeof data.name !== "string" || !data.name.trim() || data.name.trim().length > 100)) {
+    return json({ error: "Name must be between 1 and 100 characters." }, 400);
+  }
+  if (data.email !== undefined && (typeof data.email !== "string" || data.email.trim().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim()))) {
+    return json({ error: "Please enter a valid email address." }, 400);
+  }
+  const result = await getPool().query(
+    "UPDATE firestore_documents SET data = data || $2::jsonb, version = version + 1, updated_at = now() WHERE collection_name = 'users' AND document_id = $1 RETURNING data",
+    [actor.uid, JSON.stringify(resolveValues(data))]
+  );
+  if (!result.rows.length) return json({ error: "Your user profile could not be found." }, 404);
+  return json({ profile: result.rows[0].data });
+}
+
 export default async function handler(request) {
   try {
     if (request.method === "OPTIONS") return new Response(null, { status: 204 });
@@ -229,6 +249,7 @@ export default async function handler(request) {
     const actor = await authenticate(request);
     if (!actor) return json({ error: "Sign in with an active account to continue." }, 401);
     if (path[0] === "me" && request.method === "GET") return json({ uid: actor.uid, profile: actor.profile, role: actor.role });
+    if (path[0] === "me" && path[1] === "profile" && request.method === "PATCH") return updateOwnProfile(request, actor);
     if (path[0] === "batch" && request.method === "POST") return applyBatch(request, actor);
     if (path[0] === "collections" && path[1]) return handleCollection(request, actor, path[1], path[2]);
     return json({ error: "Not found." }, 404);

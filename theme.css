@@ -191,3 +191,46 @@ body {
 @media (max-width: 600px) {
   :is(header.topbar, header.staff-topbar) { padding: 0 16px; }
 }
+
+:is(.nav-icon, .staff-nav-icon, .transaction-icon, .transaction-arrow,
+    .bottom-icon, .staff-new-transaction > span:first-child, .staff-logout > span:first-child) svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:is(.nav-icon, .staff-nav-icon, .transaction-icon, .transaction-arrow,
+    .bottom-icon, .staff-new-transaction > span:first-child, .staff-logout > span:first-child) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.staff-settings-link {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 5px;
+  padding: 0 7px;
+  border-radius: 9px;
+  color: #5d5147;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 650;
+}
+.staff-settings-link:hover,
+.staff-settings-link.active {
+  color: var(--agg-primary-dark);
+  background: #eee4da;
+}
+#settingsLink.active {
+  color: var(--agg-primary-dark);
+  background: #eee4da;
+  box-shadow: inset 3px 0 0 var(--agg-primary);
+}

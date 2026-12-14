@@ -4,8 +4,8 @@ const initialFrame = document.getElementById("app-content");
 const loading = document.getElementById("page-loading");
 const workspace = initialFrame?.parentElement;
 const allowedPages = isStaff
-    ? new Set(["STAFF/dashboard.html", "STAFF/inventory.html", "STAFF/pos.html", "STAFF/sales.html", "STAFF/products.html", "STAFF/cash-flow.html"])
-    : new Set(["admin-dashboard.html", "inventory.html", "pos.html", "sales.html", "products.html", "cash-flow.html", "pending-transactions.html", "reports.html", "staff.html", "categories.html"]);
+    ? new Set(["STAFF/dashboard.html", "STAFF/inventory.html", "STAFF/pos.html", "STAFF/sales.html", "STAFF/products.html", "STAFF/cash-flow.html", "STAFF/settings.html"])
+    : new Set(["admin-dashboard.html", "inventory.html", "pos.html", "sales.html", "products.html", "cash-flow.html", "pending-transactions.html", "reports.html", "staff.html", "categories.html", "settings.html"]);
 const defaultPage = isStaff ? "STAFF/dashboard.html" : "admin-dashboard.html";
 let currentPage = normalizePage(new URLSearchParams(location.search).get("page")) || defaultPage;
 let activeFrame = initialFrame;
@@ -44,7 +44,7 @@ function notifyFrameVisibility(frame, visible) {
 
 function setActiveLink(page) {
     const pageName = page.split("/").pop().toLowerCase();
-    const selector = isStaff ? ".staff-navigation a" : "#sidebarNav .nav-item";
+    const selector = isStaff ? ".staff-navigation a, .staff-settings-link" : "#sidebarNav .nav-item, #settingsLink";
     document.querySelectorAll(selector).forEach(link => {
         const target = (link.dataset.page || link.getAttribute("href") || "").split("/").pop().toLowerCase();
         const active = target === pageName;
@@ -96,6 +96,13 @@ window.addEventListener("message", event => {
     if (!frame) return;
     dataReadyFrames.add(frame);
     dataReadyWaiters.get(frame)?.();
+});
+
+window.addEventListener("message", event => {
+    if (event.origin !== location.origin || event.data?.type !== "mati-profile-updated" || !isStaff) return;
+    const name = String(event.data.name || "").trim();
+    const accountName = document.getElementById("staffAccountName");
+    if (name && accountName) accountName.textContent = name;
 });
 
 function attachFrame(frame) {

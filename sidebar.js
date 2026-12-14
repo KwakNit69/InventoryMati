@@ -17,7 +17,7 @@ import { auth } from "./Firebase/firebase-config.js";
         else item.removeAttribute("aria-current");
     });
 
-    for (const id of ["settingsLink", "helpLink"]) {
+    for (const id of ["helpLink"]) {
         document.getElementById(id)?.addEventListener("click", event => event.preventDefault());
     }
 

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Settings - AGG Inventory &amp; POS</title>
+    <link rel="stylesheet" href="../ADMIN/CSS/settings.css">
+    <link rel="stylesheet" href="../theme.css">
+    <style>html.auth-pending body { visibility:hidden !important; }</style>
+    <script>document.documentElement.classList.add("auth-pending");</script>
+    <script type="module" src="../Firebase/route-guard.js?role=staff"></script>
+    <script type="module" src="../Firebase/settings.js?role=staff"></script>
+</head>
+<body>
+    <main class="settings-main">
+        <header class="topbar">
+            <div class="profile"><div class="profile-name"><strong id="settingsUserName">Loading...</strong><small id="settingsUserRole">Staff / Cashier</small></div></div>
+        </header>
+        <section class="settings-content">
+            <div class="settings-heading">
+                <div><p class="settings-eyebrow">ACCOUNT</p><h1>Settings</h1><p>Manage your login details and account name.</p></div>
+            </div>
+            <div class="settings-grid">
+                <section class="settings-card">
+                    <div class="settings-card-heading"><div><h2>Profile and email</h2><p>Update the name shown in the workspace and your sign-in email.</p></div></div>
+                    <form id="accountForm" novalidate>
+                        <label for="accountName">Display name</label>
+                        <input id="accountName" name="name" type="text" autocomplete="name" maxlength="100" required>
+                        <label for="accountEmail">Login email</label>
+                        <input id="accountEmail" name="email" type="email" autocomplete="email" required>
+                        <div id="emailReauthFields" class="settings-field-group" hidden>
+                            <label for="emailCurrentPassword">Current password</label>
+                            <input id="emailCurrentPassword" type="password" autocomplete="current-password">
+                            <p class="settings-hint">Confirm your password to change the login email.</p>
+                        </div>
+                        <div class="settings-actions"><button type="submit" id="saveAccountButton">Save profile</button><span class="settings-message" id="accountMessage" role="status" aria-live="polite"></span></div>
+                    </form>
+                </section>
+                <section class="settings-card">
+                    <div class="settings-card-heading"><div><h2>Change password</h2><p>Choose a new password for your account. You’ll need to confirm your current password.</p></div></div>
+                    <form id="passwordForm" novalidate>
+                        <label for="currentPassword">Current password</label>
+                        <input id="currentPassword" type="password" autocomplete="current-password" required>
+                        <label for="newPassword">New password</label>
+                        <input id="newPassword" type="password" autocomplete="new-password" minlength="6" required>
+                        <label for="confirmPassword">Confirm new password</label>
+                        <input id="confirmPassword" type="password" autocomplete="new-password" minlength="6" required>
+                        <div class="settings-actions"><button type="submit" id="savePasswordButton">Update password</button><span class="settings-message" id="passwordMessage" role="status" aria-live="polite"></span></div>
+                    </form>
+                </section>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
